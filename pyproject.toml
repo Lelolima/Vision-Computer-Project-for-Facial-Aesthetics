@@ -48,9 +48,14 @@ dev = [
     "black>=24.1.0",
     "ruff>=0.1.14",
 ]
+# Build CUDA 11.8: PEP 440 não permite rótulo local (+cu118) com ">=".
+# Instale o torch CUDA primeiro, a partir do índice do PyTorch:
+#   pip install "torch>=2.2.0" "torchvision>=0.17.0" --index-url https://download.pytorch.org/whl/cu118
+# (--extra-index-url não basta: o pip preferiria a versão CPU mais nova do PyPI).
+# Ver seção "GPU (CUDA 11.8)" no README.
 gpu = [
-    "torch>=2.2.0+cu118",
-    "torchvision>=0.17.0+cu118",
+    "torch>=2.2.0",
+    "torchvision>=0.17.0",
 ]
 gan = [
     "transformers>=4.37.0",
