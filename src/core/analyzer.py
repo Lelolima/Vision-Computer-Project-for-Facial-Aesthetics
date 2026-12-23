@@ -1,7 +1,7 @@
 """
 Fachada de análise facial usada pela API.
 
-Delega para ``AdvancedFacialAnalyzer`` (MediaPipe FaceMesh). Não retorna
+Delega para ``AdvancedFacialAnalyzer`` (MediaPipe Tasks FaceLandmarker). Não retorna
 pontuações fixas: se nenhuma face for detectada, lança ``FaceNotDetectedError``.
 """
 
