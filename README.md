@@ -726,6 +726,9 @@ https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/
 | `VISION_AESTHETICS_MODEL_DIR` | `~/.cache/vision-aesthetics/models` | Diretório de cache do modelo |
 | `VISION_AESTHETICS_FACE_LANDMARKER_MODEL` | — | Caminho de um `.task` já baixado (ambientes sem rede; sem verificação de hash) |
 
+No Linux, o mediapipe 1.x precisa das bibliotecas EGL/GLES do sistema
+(Debian/Ubuntu: `sudo apt-get install libegl1 libgles2`), mesmo sem GPU.
+
 Para ambientes offline/Docker, baixe o arquivo antes (ex.: em `models/face_landmarker.task`, ignorado
 pelo Git) e aponte `VISION_AESTHETICS_FACE_LANDMARKER_MODEL` para ele.
 
