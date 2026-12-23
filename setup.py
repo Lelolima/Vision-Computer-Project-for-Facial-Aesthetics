@@ -67,10 +67,12 @@ setup(
             "black>=24.1.0",
             "ruff>=0.1.14",
         ],
+        # CUDA 11.8: instale o torch antes com
+        # --index-url https://download.pytorch.org/whl/cu118 (ver README);
+        # rótulo local +cu118 só é válido com == (PEP 440).
         "gpu": [
-            "torch>=2.2.0+cu118",
-            "torchvision>=0.17.0+cu118",
-            "--extra-index-url https://download.pytorch.org/whl/cu118",
+            "torch>=2.2.0",
+            "torchvision>=0.17.0",
         ],
         "gan": [
             "transformers>=4.37.0",

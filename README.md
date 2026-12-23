@@ -732,6 +732,20 @@ No Linux, o mediapipe 1.x precisa das bibliotecas EGL/GLES do sistema
 Para ambientes offline/Docker, baixe o arquivo antes (ex.: em `models/face_landmarker.task`, ignorado
 pelo Git) e aponte `VISION_AESTHETICS_FACE_LANDMARKER_MODEL` para ele.
 
+#### GPU (CUDA 11.8)
+
+O extra `gpu` declara apenas `torch>=2.2.0` / `torchvision>=0.17.0`: pela PEP 440, um rótulo
+local como `+cu118` só pode ser usado com `==`/`!=`, então a build CUDA vem do índice do PyTorch,
+não do requisito. Instale o torch CUDA 11.8 **antes** do restante:
+
+```bash
+pip install "torch>=2.2.0" "torchvision>=0.17.0" --index-url https://download.pytorch.org/whl/cu118
+pip install -r requirements-ci.txt          # ou: pip install -e ".[gpu]"
+```
+
+Observação: o índice `cu118` publica no máximo `torch 2.7.1` / `torchvision 0.22.1`; os pins
+`torch==2.15.0` / `torchvision==0.29.2` do `requirements.txt` não existem para CUDA 11.8.
+
 ---
 
 ## 💻 Uso
