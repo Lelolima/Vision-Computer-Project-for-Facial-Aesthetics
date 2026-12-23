@@ -1,11 +1,12 @@
 import cv2
 import numpy as np
 from typing import Dict, List, Tuple, Optional
-import mediapipe as mp
 from scipy.spatial.distance import euclidean
 from sklearn.cluster import KMeans
 import matplotlib.pyplot as plt
 from dataclasses import dataclass
+
+from .face_landmarker import FaceLandmarkDetector
 
 @dataclass
 class FacialMeasurements:
@@ -36,15 +37,12 @@ class AdvancedFacialAnalyzer:
     Analisador facial avançado com IA
     """
     
-    def __init__(self):
-        self.mp_face_mesh = mp.solutions.face_mesh
-        self.mp_drawing = mp.solutions.drawing_utils
-        self.face_mesh = self.mp_face_mesh.FaceMesh(
-            static_image_mode=True,
-            max_num_faces=1,
-            refine_landmarks=True,
-            min_detection_confidence=0.7,
-            min_tracking_confidence=0.5
+    def __init__(self, landmark_detector: Optional[FaceLandmarkDetector] = None):
+        # MediaPipe Tasks FaceLandmarker (substitui mp.solutions.face_mesh.FaceMesh com
+        # static_image_mode=True, max_num_faces=1, refine_landmarks=True,
+        # min_detection_confidence=0.7; min_tracking_confidence não se aplica a imagens).
+        self.landmark_detector = landmark_detector or FaceLandmarkDetector(
+            min_detection_confidence=0.7
         )
         
         # Índices dos landmarks importantes
@@ -97,21 +95,7 @@ class AdvancedFacialAnalyzer:
         """
         Detecta landmarks faciais com alta precisão
         """
-        rgb_image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-        results = self.face_mesh.process(rgb_image)
-        
-        if results.multi_face_landmarks:
-            landmarks = []
-            face_landmarks = results.multi_face_landmarks[0]
-            h, w = image.shape[:2]
-            
-            for landmark in face_landmarks.landmark:
-                x = int(landmark.x * w)
-                y = int(landmark.y * h)
-                landmarks.append((x, y))
-            
-            return landmarks
-        return None
+        return self.landmark_detector.detect(image)
     
     def _extract_detailed_measurements(self, landmarks: List[Tuple[int, int]], 
                                      image_shape: Tuple[int, int]) -> FacialMeasurements:

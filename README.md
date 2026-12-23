@@ -671,7 +671,7 @@
 
 ## 🌟 Funcionalidades
 
-- **Análise de Landmarks Faciais**: Detecção precisa de 468 pontos usando MediaPipe FaceMesh
+- **Análise de Landmarks Faciais**: Detecção de 478 pontos (malha de 468 + íris) com MediaPipe Tasks `FaceLandmarker`
 - **Métricas Estéticas**: Cálculo baseado em proporção áurea, simetria e harmonia facial
 - **Simulações Realistas com GAN**: Pré-visualização com StyleGAN/Pix2Pix
 - **Framework de Ética em IA**: Auditoria de bias (EU AI Act, LGPD/GDPR)
@@ -695,7 +695,7 @@
 
 ## 🚀 Instalação
 
-Testado em Python 3.11 (o pin `mediapipe==0.10.14` não tem wheel para 3.13).
+Testado em Python 3.11 com `mediapipe==1.4.0` (MediaPipe Tasks API) e `numpy` 2.
 
 ```bash
 git clone https://github.com/Lelolima/Vision-Computer-Project-for-Facial-Aesthetics.git
@@ -711,6 +711,24 @@ pip install -r requirements-ci.txt
 pip install -r requirements.txt
 ```
 
+#### Modelo MediaPipe (`face_landmarker.task`)
+
+A detecção de landmarks usa o `FaceLandmarker` da MediaPipe Tasks API (a API legada
+`mp.solutions.face_mesh` não existe mais no mediapipe 0.10.30+). O modelo **não é versionado**:
+na primeira análise ele é baixado da URL oficial do Google, verificado por SHA-256 e guardado em cache:
+
+```
+https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+```
+
+| Variável | Padrão | Uso |
+|---|---|---|
+| `VISION_AESTHETICS_MODEL_DIR` | `~/.cache/vision-aesthetics/models` | Diretório de cache do modelo |
+| `VISION_AESTHETICS_FACE_LANDMARKER_MODEL` | — | Caminho de um `.task` já baixado (ambientes sem rede; sem verificação de hash) |
+
+Para ambientes offline/Docker, baixe o arquivo antes (ex.: em `models/face_landmarker.task`, ignorado
+pelo Git) e aponte `VISION_AESTHETICS_FACE_LANDMARKER_MODEL` para ele.
+
 ---
 
 ## 💻 Uso
@@ -720,7 +738,7 @@ pip install -r requirements.txt
 uvicorn src.api.main:app --reload  # http://localhost:8000/docs
 ```
 
-- `POST /api/v1/analyze` executa MediaPipe FaceMesh de verdade. Imagem sem rosto detectável
+- `POST /api/v1/analyze` executa o MediaPipe `FaceLandmarker` de verdade. Imagem sem rosto detectável
   retorna **422**; arquivo que não é imagem retorna **400**. Não há pontuações fixas/simuladas.
 - `POST /api/v1/simulate` usa o modo `fallback` (filtros OpenCV). Não há pesos GAN no repositório;
   os geradores Pix2Pix/CycleGAN só funcionam com um checkpoint próprio (`GANSimulatorConfig(model_path=...)`).
@@ -780,6 +798,11 @@ ruff check --select E9,F63,F7,F82 src tests main.py
 ```
 
 O CI (`.github/workflows/ci.yml`) executa lint, `compileall` e testes em Python 3.11 / CPU.
+
+`tests/integration/test_face_landmarker_equivalence.py` compara o `FaceLandmarker` com uma referência
+gravada da API legada FaceMesh (`tests/fixtures/legacy_facemesh_reference.json`) em imagens oficiais de
+exemplo do MediaPipe, baixadas sob demanda (SHA-256 + cache). Sem rede esses testes são pulados; com
+`VISION_AESTHETICS_REQUIRE_MODEL=1` (CI) eles falham em vez de pular.
 
 ---
 

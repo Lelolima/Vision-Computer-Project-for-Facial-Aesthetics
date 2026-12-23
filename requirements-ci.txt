@@ -3,7 +3,7 @@
 # torch/torchvision CPU são instalados separadamente no workflow.
 numpy==2.4.6
 opencv-python-headless==5.1.0.95
-mediapipe==0.10.14
+mediapipe==1.4.0  # Tasks API (FaceLandmarker); 0.10.14 foi removido do PyPI
 Pillow==13.0.0
 scikit-image==0.26.0
 scipy==1.17.1
